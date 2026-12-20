@@ -4,7 +4,7 @@
 
 ## Вариант 1. В браузере через свой GitHub
 
-1. Войдите в свой GitHub и [откройте страницу создания Codespace для проекта](https://codespaces.new/ChinchilKa/sa-rtl05-d-shapovalova). Эта же кнопка есть в моём репозитории в меню **Code → Codespaces**. Свой репозиторий для проверки создавать не нужно.
+1. Войдите в свой GitHub и [откройте страницу создания Codespace для проекта](https://codespaces.new/ChinchilKa/rtl05-project). Эта же кнопка есть в моём репозитории в меню **Code → Codespaces**. Свой репозиторий для проверки создавать не нужно.
 2. Выберите ветку **main** и нажмите **Create codespace**. Дождитесь загрузки VS Code в браузере.
 3. Если магазин не открылся автоматически, откройте вкладку **Ports** и нажмите **Open in Browser** у порта **8057**. Адрес привязан к вашему Codespace. Если по адресу порт уже виден, а магазин ещё не запущен, откройте **Terminal → New Terminal** и выполните:
 
@@ -19,7 +19,7 @@
 ## Вариант 2. На своём компьютере
 
 1. Понадобится [Python](https://www.python.org/downloads/) версии **3.11 или новее**. Все библиотеки входят в Python.
-2. [Скачайте ZIP с репозиторием](https://github.com/ChinchilKa/sa-rtl05-d-shapovalova/archive/refs/heads/main.zip), распакуйте его и откройте терминал в папке, где лежит `app.py`. Вместо ZIP можно выполнить `git clone https://github.com/ChinchilKa/sa-rtl05-d-shapovalova.git` и перейти в папку репозитория.
+2. [Скачайте ZIP с репозиторием](https://github.com/ChinchilKa/rtl05-project/archive/refs/heads/main.zip), распакуйте его и откройте терминал в папке, где лежит `app.py`. Вместо ZIP можно выполнить `git clone https://github.com/ChinchilKa/rtl05-project.git` и перейти в папку репозитория.
 3. Запустите команду для своей системы:
 
    **Windows (PowerShell)**
