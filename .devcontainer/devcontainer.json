@@ -1,0 +1,14 @@
+{
+  "name": "RTL-05",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "forwardPorts": [
+    8057
+  ],
+  "portsAttributes": {
+    "8057": {
+      "label": "Учебный магазин RTL-05",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postStartCommand": "nohup python3 app.py > /tmp/rtl05-prototype.log 2>&1 &"
+}

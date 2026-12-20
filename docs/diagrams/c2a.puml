@@ -1,0 +1,28 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+top to bottom direction
+rectangle "Каналы\nWEB, APP, POS" as ch
+rectangle "История покупок" as hist
+rectangle "Каталог" as cat
+rectangle "Лояльность / checkout" as loy
+rectangle "Аналитика" as an
+rectangle "Персональные предложения. Вариант А" {
+ rectangle "Кабинет\n[веб-интерфейс]" as ui
+ rectangle "API предложений\n[одно приложение]\nПодбор, согласия,\nправила, применение,\nотправка событий" as api
+ database "База данных\n[PostgreSQL]\nСогласия, правила,\nпредложения, операции,\noutbox" as db
+ ui --> api : sync
+ api --> db : sync
+}
+ch --> api : sync
+api -right-> hist : sync
+api -right-> cat : sync
+api -right-> loy : sync
+api -right-> an : async
+hist -[hidden]down-> cat
+cat -[hidden]down-> loy
+loy -[hidden]down-> an
+@enduml

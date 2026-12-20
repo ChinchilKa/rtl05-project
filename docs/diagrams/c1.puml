@@ -1,0 +1,23 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+top to bottom direction
+actor "Покупатель" as buyer
+actor "Маркетолог / поддержка" as staff
+rectangle "Каналы ритейлера\nПриложение, сайт, POS\n[существующие системы]" as channels
+rectangle "Персональные предложения\nПодбор, согласие, правила, журнал\n[граница разрабатываемой системы]" as system
+rectangle "История покупок\n[внешняя система]" as history
+rectangle "Каталог\n[внешняя система]" as catalog
+rectangle "Лояльность / checkout\n[внешняя система]" as loyalty
+rectangle "Аналитика\n[внешняя система]" as analytics
+buyer --> channels : sync
+channels --> system : sync
+staff --> system : sync
+system --> history : sync
+system --> catalog : sync
+system --> loyalty : sync
+system --> analytics : async
+@enduml

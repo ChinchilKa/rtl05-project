@@ -1,0 +1,43 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+hide circle
+entity "offer (из части 1)" as offer {
+* offer_id : uuid PK
+}
+entity "customer_setting (из части 1)" as customer {
+* customer_id : varchar(64) PK
+}
+entity "shopping_session (из части 1)" as session {
+* session_id : uuid PK
+}
+entity offer_application {
+* operation_id : uuid PK
+--
+offer_id : uuid FK, UNIQUE
+idempotency_key : varchar(128), UNIQUE
+status : enum
+applied_cart_version : int
+discount, total : numeric(12,2)
+order_ref : varchar(64), external, NULL
+}
+entity event_outbox {
+* event_id : uuid PK
+--
+customer_id : varchar(64) FK, NULL
+session_id : uuid FK, NULL
+offer_id : uuid FK, NULL
+event_type : varchar(32)
+dedup_key : varchar(160), UNIQUE
+payload : jsonb
+occurred_at : timestamptz
+sent_at : timestamptz, NULL
+}
+offer ||--o| offer_application
+offer |o--o{ event_outbox
+customer |o--o{ event_outbox
+session |o--o{ event_outbox
+@enduml

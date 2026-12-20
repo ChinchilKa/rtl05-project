@@ -1,0 +1,69 @@
+@startuml sequence_selection
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+hide footbox
+actor "Покупатель / канал" as U
+participant "API предложений" as A
+participant "Каталог" as K
+participant "История" as H
+U -> A : sync: открыть корзину\nPOST /decisions\nsession_id, cart_id, cart_version, channel
+A -> A : sync, БД: проверить\nсогласие, группу и сессию
+alt Нет согласия / opt-out / CONTROL
+ A -> A : sync, БД: причина NO_OFFER
+ A --> U : sync: NO_OFFER + reason_code\nПокупка без предложения
+else Персонализация разрешена
+ A -> K : sync: политика разрешённых\nкатегорий
+ K --> A : sync: policy_version, allowed_categories
+ A -> H : sync: customer_ref, allowed_categories\nтолько разрешённая история
+ alt Ошибка источника / общий лимит 1 с
+  A -> A : sync, БД: diagnostic\nrequest_id, reason, duration_ms
+  A --> U : sync: NO_OFFER\nПокупка продолжается
+ else Данные получены в срок
+  H --> A : sync: product_id, purchase_count
+  A -> A : sync, БД: правила;\nсоздать / вернуть один offer_id\nUNIQUE(session_id)
+  A --> U : sync: offer_id, rule_version,\nусловия, expires_at\nПоказать карточку
+  U -> A : sync: POST /offers/{id}/shown\nevent_id
+  A -> A : sync, БД: OFFER_SHOWN\nв outbox один раз
+ end
+end
+note over A
+customer_id берём из авторизации.
+История не запрашивается без согласия.
+Здесь показаны вызовы БД внутри API;
+самостоятельный контейнер БД есть на C2.
+end note
+@enduml
+
+@startuml sequence_application
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+hide footbox
+actor "Покупатель / канал" as U
+participant "API предложений" as A
+participant "Checkout" as L
+participant "Аналитика" as N
+U -> A : sync: добавить пачку и применить\noffer_id, cart_id, cart_version=2,\nidempotency_key
+A -> A : sync, БД: владелец, согласие,\nсрок, активная версия правила;\nсохранить PENDING operation_id
+note over A,L
+Перед применением checkout проверяет
+актуальную корзину, категории,
+условия и конфликт скидок.
+При отказе не подтверждаем скидку.
+end note
+A -> L : sync: apply(offer_id, rule_version,\ncart_id, cart_version, operation_id)
+L --> A : sync: CONFIRMED, operation_id,\ndiscount=60, total=640
+A -> A : sync, БД, одна транзакция:\nAPPLIED и OFFER_APPLIED\nв outbox
+A --> U : sync: подтверждённый итог 640 ₽
+A -> N : async: event_id, type, offer_id,\ncustomer_ref, channel, occurred_at
+N --> A : async: подтверждение event_id
+A -> A : sync, БД: заполнить sent_at
+note over A,L
+При таймауте сохраняем PENDING.
+Читаем статус того же operation_id;
+повтор не создаёт новую скидку.
+end note
+@enduml

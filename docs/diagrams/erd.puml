@@ -1,0 +1,86 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+hide circle
+entity customer_setting {
+ * customer_id : varchar(64) <<PK>>
+ --
+ consent_state : enum(UNKNOWN,GRANTED,REVOKED)
+ consent_version : int
+ pilot_group : enum(TEST,CONTROL,OUT)
+ updated_at : timestamptz
+}
+entity consent_event {
+ * id : uuid <<PK>>
+ --
+ customer_id : varchar(64) <<FK>>
+ version : int
+ state : enum(GRANTED,REVOKED)
+ occurred_at : timestamptz
+ source_channel : varchar(16)
+ UNIQUE(customer_id, version)
+}
+entity campaign_version {
+ * campaign_id : uuid <<PK part>>
+ * version : int <<PK part>>
+ --
+ product_id : varchar(64) <<external>>
+ min_quantity : int
+ discount_pct : numeric(5,2)
+ priority : int
+ valid_from, valid_to : timestamptz
+ enabled : boolean
+}
+entity shopping_session {
+ * session_id : uuid <<PK>>
+ --
+ customer_id : varchar(64) <<FK>>
+ cart_id : varchar(64) <<external>>
+ channel : enum(WEB,APP,POS)
+ started_at : timestamptz
+}
+entity offer {
+ * offer_id : uuid <<PK>>
+ --
+ session_id : uuid <<FK, UNIQUE>>
+ campaign_id : uuid <<FK>>
+version : int <<FK>>
+ consent_version : int
+ issued_cart_version : int
+ expires_at : timestamptz
+ status : enum(ISSUED,APPLIED,EXPIRED,INVALID)
+}
+entity offer_application {
+ * operation_id : uuid <<PK>>
+ --
+ offer_id : uuid <<FK, UNIQUE>>
+ idempotency_key : varchar(128) <<UNIQUE>>
+ status : enum(PENDING,CONFIRMED,REJECTED)
+ applied_cart_version : int
+ discount, total : numeric(12,2)
+ order_ref : varchar(64) <<external, nullable>>
+}
+entity event_outbox {
+ * event_id : uuid <<PK>>
+ --
+ customer_id : varchar(64) <<FK, nullable>>
+ session_id : uuid <<FK, nullable>>
+ offer_id : uuid <<FK, nullable>>
+ event_type : varchar(32)
+ dedup_key : varchar(160) <<UNIQUE>>
+ payload : jsonb
+ occurred_at : timestamptz
+ sent_at : timestamptz <<nullable>>
+}
+customer_setting ||--o{ consent_event
+customer_setting ||--o{ shopping_session
+shopping_session ||--o| offer
+campaign_version ||--o{ offer
+shopping_session |o--o{ event_outbox
+customer_setting |o--o{ event_outbox
+offer |o--o{ event_outbox
+offer ||--o| offer_application
+@enduml

@@ -1,0 +1,110 @@
+{
+  "description": "Только вымышленные данные для учебного прототипа. Псевдонимы в тексте соответствуют UUID из alias_to_uuid.",
+  "alias_to_uuid": {
+    "CMP-10": "00000000-0000-4000-8000-000000000010",
+    "SESSION-101": "00000000-0000-4000-8000-000000000101",
+    "PO-201": "00000000-0000-4000-8000-000000000201",
+    "OP-201": "00000000-0000-4000-8000-000000000301"
+  },
+  "clock": "2030-01-01T12:05:00+03:00",
+  "customers": [
+    {
+      "customer_id": "C-101",
+      "login": "buyer_01",
+      "consent": "GRANTED",
+      "consent_version": 1,
+      "pilot_group": "TEST"
+    },
+    {
+      "customer_id": "C-102",
+      "login": "buyer_02",
+      "consent": "GRANTED",
+      "consent_version": 1,
+      "pilot_group": "TEST"
+    },
+    {
+      "customer_id": "C-103",
+      "login": "buyer_control",
+      "consent": "GRANTED",
+      "consent_version": 1,
+      "pilot_group": "CONTROL"
+    }
+  ],
+  "staff_roles": {
+    "marketer_01": "MARKETER",
+    "support_01": "SUPPORT",
+    "demo_admin": "DEMO_ADMIN"
+  },
+  "products": [
+    {
+      "product_id": "TEA-01",
+      "unit_price_kopecks": 30000,
+      "allowed": true
+    },
+    {
+      "product_id": "BREAD-01",
+      "unit_price_kopecks": 10000,
+      "allowed": true
+    },
+    {
+      "product_id": "RESTRICTED-01",
+      "unit_price_kopecks": 50000,
+      "allowed": false
+    }
+  ],
+  "source_history": [
+    {
+      "customer_id": "C-101",
+      "product_id": "TEA-01",
+      "purchase_count": 4
+    },
+    {
+      "customer_id": "C-101",
+      "product_id": "BREAD-01",
+      "purchase_count": 1
+    },
+    {
+      "customer_id": "C-101",
+      "product_id": "RESTRICTED-01",
+      "purchase_count": 3
+    }
+  ],
+  "source_history_note": "RESTRICTED-01 существует только у имитации источника и отсекается до передачи подбору.",
+  "cart": {
+    "cart_id": "CART-101",
+    "customer_id": "C-101",
+    "version": 1,
+    "items": [
+      {
+        "product_id": "TEA-01",
+        "quantity": 1
+      },
+      {
+        "product_id": "BREAD-01",
+        "quantity": 1
+      }
+    ],
+    "total_kopecks": 40000
+  },
+  "campaign": {
+    "campaign_id": "00000000-0000-4000-8000-000000000010",
+    "version": 1,
+    "product_id": "TEA-01",
+    "min_quantity": 2,
+    "discount_pct": 10,
+    "priority": 10,
+    "enabled": true,
+    "valid_from": "2030-01-01T12:00:00+03:00",
+    "valid_to": "2030-01-01T12:15:00+03:00"
+  },
+  "action_id": "ADD_FOR_PO_201",
+  "expected_after_once": {
+    "cart_version": 2,
+    "tea_quantity": 2,
+    "discount_kopecks": 6000,
+    "total_kopecks": 64000,
+    "operation_status": "CONFIRMED",
+    "offer_status": "APPLIED"
+  },
+  "expected_after_repeat": "То же состояние, без третьей пачки и без новой скидки."
+}

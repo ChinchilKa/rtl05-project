@@ -1,0 +1,59 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+hide circle
+entity customer_setting {
+* customer_id : varchar(64) PK
+--
+consent_state : enum
+consent_version : int
+pilot_group : enum
+updated_at : timestamptz
+}
+entity consent_event {
+* id : uuid PK
+--
+customer_id : varchar(64) FK
+version : int
+state : enum
+occurred_at : timestamptz
+source_channel : varchar(16)
+UNIQUE(customer_id, version)
+}
+entity shopping_session {
+* session_id : uuid PK
+--
+customer_id : varchar(64) FK
+cart_id : varchar(64), external
+channel : enum
+started_at : timestamptz
+}
+entity campaign_version {
+* campaign_id : uuid PK
+* version : int PK
+--
+product_id : varchar(64), external
+min_quantity, priority : int
+discount_pct : numeric(5,2)
+valid_from, valid_to : timestamptz
+enabled : boolean
+}
+entity offer {
+* offer_id : uuid PK
+--
+session_id : uuid FK, UNIQUE
+campaign_id : uuid FK
+version : int FK
+consent_version : int
+issued_cart_version : int
+expires_at : timestamptz
+status : enum
+}
+customer_setting ||--o{ consent_event
+customer_setting ||--o{ shopping_session
+shopping_session ||--o| offer
+campaign_version ||--o{ offer
+@enduml
